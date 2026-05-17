@@ -1,3 +1,5 @@
+video demo ; https://canva.link/hnok1h1yj7wkvve
+
 # 🌊 VoiSage — Autonomous WAD Stablecoin Agent Framework
 
 > _"The intelligent guardian of the WAD peg on Voi Network"_
@@ -108,7 +110,7 @@ PyTeal Contracts (deployed separately):
 ### Option A: Docker (Recommended)
 
 ```bash
-git clone https://github.com/your-handle/voisage
+git clone  https://github.com/yeziR4/voisage.git
 cd voisage
 cp backend/.env.example backend/.env
 # Edit .env with your Voi node details and WAD ASA ID
