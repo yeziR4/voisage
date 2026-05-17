@@ -1,0 +1,56 @@
+{
+  "name": "ARC-200",
+  "desc": "Algorand Standard Asset 200",
+  "methods": [
+    {
+      "name": "arc200_name",
+      "args": [],
+      "returns": { "type": "string" }
+    },
+    {
+      "name": "arc200_symbol",
+      "args": [],
+      "returns": { "type": "string" }
+    },
+    {
+      "name": "arc200_decimals",
+      "args": [],
+      "returns": { "type": "uint8" }
+    },
+    {
+      "name": "arc200_totalSupply",
+      "args": [],
+      "returns": { "type": "uint256" }
+    },
+    {
+      "name": "arc200_balanceOf",
+      "args": [{ "type": "address", "name": "owner" }],
+      "returns": { "type": "uint256" }
+    },
+    {
+      "name": "arc200_transfer",
+      "args": [
+        { "type": "address", "name": "to" },
+        { "type": "uint256", "name": "value" }
+      ],
+      "returns": { "type": "bool" }
+    },
+    {
+      "name": "arc200_transferFrom",
+      "args": [
+        { "type": "address", "name": "from" },
+        { "type": "address", "name": "to" },
+        { "type": "uint256", "name": "value" }
+      ],
+      "returns": { "type": "bool" }
+    },
+    {
+      "name": "arc200_approve",
+      "args": [
+        { "type": "address", "name": "spender" },
+        { "type": "uint256", "name": "value" }
+      ],
+      "returns": { "type": "bool" }
+    }
+  ]
+}

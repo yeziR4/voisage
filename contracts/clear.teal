@@ -1,0 +1,5 @@
+#pragma version 8
+// VoiSage WAD Escrow - Clear State Program
+// Always approves clear state to allow users to exit
+int 1
+return

@@ -1,0 +1,172 @@
+#pragma version 8
+// VoiSage WAD Escrow Contract - Approval Program
+// Auto-generated from wad_escrow.py via PyTeal
+// Network: Voi (AVM-compatible)
+// ------------------------------------------------
+// This is a REFERENCE copy. Run `python wad_escrow.py` to regenerate.
+
+txn ApplicationID
+int 0
+==
+bnz handle_creation
+
+// Route by OnCompletion
+txn OnCompletion
+int NoOp
+==
+bnz handle_noop
+
+txn OnCompletion
+int OptIn
+==
+bnz handle_optin
+
+txn OnCompletion
+int CloseOut
+==
+bnz handle_closeout
+
+txn OnCompletion
+int DeleteApplication
+==
+bnz handle_delete
+
+txn OnCompletion
+int UpdateApplication
+==
+bnz handle_update
+
+err
+
+handle_creation:
+    // Initialize escrow: store creator, WAD ASA ID, release condition
+    txn Sender
+    byte "creator"
+    app_global_put
+    
+    txna ApplicationArgs 0
+    byte "wad_asa_id"
+    app_global_put
+    
+    txna ApplicationArgs 1
+    byte "target_price"
+    app_global_put
+    
+    txna ApplicationArgs 2
+    byte "condition"   // "price_below" or "price_above"
+    app_global_put
+    
+    int 1
+    return
+
+handle_noop:
+    // Check method selector
+    txna ApplicationArgs 0
+    byte "release"
+    ==
+    bnz handle_release
+    
+    txna ApplicationArgs 0
+    byte "cancel"
+    ==
+    bnz handle_cancel
+    
+    err
+
+handle_release:
+    // Verify oracle signature on price data
+    // msg = concat(wad_price_bytes, timestamp_bytes)
+    // sig verified against trusted oracle public key stored in global state
+    txna ApplicationArgs 1   // price_data bytes
+    txna ApplicationArgs 2   // oracle signature
+    byte "oracle_pubkey"
+    app_global_get
+    ed25519verify
+    assert
+    
+    // Check condition is met
+    txna ApplicationArgs 1
+    btoi                     // current price as uint64 (microusd)
+    byte "target_price"
+    app_global_get
+    btoi
+    byte "condition"
+    app_global_get
+    byte "price_below"
+    ==
+    bz check_above
+    
+    // condition = price_below: current <= target
+    <=
+    assert
+    b do_release
+    
+check_above:
+    // condition = price_above: current >= target
+    >=
+    assert
+
+do_release:
+    // Transfer WAD ASA to beneficiary
+    itxn_begin
+    int axfer
+    itxn_field TypeEnum
+    byte "wad_asa_id"
+    app_global_get
+    btoi
+    itxn_field XferAsset
+    byte "beneficiary"
+    app_global_get
+    itxn_field AssetReceiver
+    byte "escrow_amount"
+    app_global_get
+    btoi
+    itxn_field AssetAmount
+    itxn_submit
+    int 1
+    return
+
+handle_cancel:
+    // Only creator can cancel
+    txn Sender
+    byte "creator"
+    app_global_get
+    ==
+    assert
+    
+    // Refund WAD to creator
+    itxn_begin
+    int axfer
+    itxn_field TypeEnum
+    byte "wad_asa_id"
+    app_global_get
+    btoi
+    itxn_field XferAsset
+    txn Sender
+    itxn_field AssetReceiver
+    byte "escrow_amount"
+    app_global_get
+    btoi
+    itxn_field AssetAmount
+    itxn_submit
+    int 1
+    return
+
+handle_optin:
+    int 1
+    return
+
+handle_closeout:
+    int 1
+    return
+
+handle_delete:
+    txn Sender
+    byte "creator"
+    app_global_get
+    ==
+    return
+
+handle_update:
+    int 0
+    return
